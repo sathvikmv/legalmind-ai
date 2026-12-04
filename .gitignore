@@ -1,0 +1,20 @@
+# Node / Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+legalmind.db
+uploaded_documents/
+backend/uploaded_documents/
+backend/legalmind.db
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.idea/

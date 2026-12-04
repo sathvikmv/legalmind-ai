@@ -1,0 +1,45 @@
+services:
+  # ── Backend: FastAPI (Docker) ─────────────────────────────────────────────
+  - type: web
+    name: legalmind-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /
+    disk:
+      name: legalmind-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////app/data/legalmind.db
+      - key: UPLOAD_DIR
+        value: /app/data/uploaded_documents
+      - key: GEMINI_API_KEY
+        sync: false          # ← Set this manually in the Render dashboard
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: JWT_SECRET
+        generateValue: true  # Render auto-generates a secure random secret
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEFAULT_JURISDICTION
+        value: India
+
+  # ── Frontend: Next.js (Docker, standalone output) ────────────────────────
+  - type: web
+    name: legalmind-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    plan: free
+    # NEXT_PUBLIC_ vars must be baked in at build time via Docker ARG
+    dockerBuildArgs:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://legalmind-backend.onrender.com/api
+        # ⚠️  After the backend is deployed, copy its actual Render URL here,
+        #     then trigger a manual redeploy of the frontend.
+    envVars:
+      - key: NODE_ENV
+        value: production
